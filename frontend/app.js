@@ -10,7 +10,7 @@
 //   - DELETE /api/bookings/:id (rollback on partial failure)
 // ============================================================================
 
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = 'https://ticketflix-api.vercel.app/api';
 const SEATS_PER_ROW = 10;
 
 const state = {
