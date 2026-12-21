@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TicketFlix — Luxury Cinema &amp; Seat Reservation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient Background Layers -->
+  <div class="ambient-glow ambient-glow--top" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow--side" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="#home" class="brand" aria-label="TicketFlix Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+            <path d="M13 5v2" />
+            <path d="M13 17v2" />
+            <path d="M13 11v2" />
+          </svg>
+        </span>
+        <span class="brand-wordmark">
+          <span class="brand-text">Ticket<span class="brand-accent">Flix</span></span>
+          <span class="brand-tag">CINEMA CONCIERGE</span>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        id="navToggle"
+        class="nav-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="primaryNav"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="primaryNav" class="nav-links" aria-label="Primary Navigation">
+        <a href="#home" class="nav-link is-active">Home</a>
+        <a href="#movies" class="nav-link">Movies</a>
+        <a href="#bookings" class="nav-link" id="navBookingsLink">Bookings</a>
+        <a href="#admin" class="nav-link" id="navAdminLink">Admin</a>
+      </nav>
+
+      <div class="nav-status" id="apiStatusPill" title="Backend connection status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="status-label" id="apiStatusLabel">Connecting...</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero + Featured Movie Editorial Section -->
+    <section id="home" class="hero">
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">
+            <span class="eyebrow-pulse" aria-hidden="true"></span>
+            <span>Premiere Box Office &bull; 2026 Season</span>
+          </div>
+
+          <h1 class="hero-title">
+            Cinema, <span class="editorial-italic">Curated</span><br />
+            <span class="text-gradient-blue">Reserved With Precision.</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            Step into dark-room acoustics, IMAX projection, and seamless seat selection.
+            Explore our live theatrical slate, inspect show availability, and reserve your
+            evening in seconds.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#movies" class="btn btn-primary">
+              <span>Explore Now Showing</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </a>
+            <button type="button" id="heroRefreshBtn" class="btn btn-secondary">
+              Refresh Listings
+            </button>
+          </div>
+
+          <div class="hero-metrics" aria-label="Live catalog metrics">
+            <div class="metric-card">
+              <strong id="heroMovieCount">--</strong>
+              <span>Feature Films</span>
+            </div>
+            <div class="metric-divider" aria-hidden="true"></div>
+            <div class="metric-card">
+              <strong id="heroShowCount">--</strong>
+              <span>Active Showtimes</span>
+            </div>
+            <div class="metric-divider" aria-hidden="true"></div>
+            <div class="metric-card">
+              <strong id="heroGenreCount">--</strong>
+              <span>Curated Genres</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Featured Movie Editorial Spotlight (Populated dynamically from GET /api/movies) -->
+        <aside class="hero-spotlight" aria-label="Featured film spotlight">
+          <div id="featuredLoading" class="spotlight-skeleton">
+            <div class="spotlight-skeleton-badge"></div>
+            <div class="spotlight-skeleton-title"></div>
+            <div class="spotlight-skeleton-lines"></div>
+          </div>
+
+          <article id="featuredCard" class="spotlight-card" hidden>
+            <div id="featuredPoster" class="spotlight-poster"></div>
+            <div class="spotlight-body">
+              <div class="spotlight-kicker-row">
+                <span class="spotlight-kicker">Featured Screening</span>
+                <span id="featuredShowBadge" class="shows-badge shows-badge--available"></span>
+              </div>
+              <h2 id="featuredTitle" class="spotlight-title"></h2>
+              <div id="featuredMeta" class="spotlight-meta"></div>
+              <p id="featuredDesc" class="spotlight-desc"></p>
+              <div class="spotlight-actions">
+                <button type="button" id="featuredActionBtn" class="btn btn-primary btn-sm">
+                  View Showtimes
+                </button>
+                <a href="#movies" class="btn btn-ghost btn-sm">All Releases</a>
+              </div>
+            </div>
+          </article>
+
+          <div id="featuredFallback" class="spotlight-card spotlight-fallback" hidden>
+            <div class="spotlight-body">
+              <span class="spotlight-kicker">Box Office Spotlight</span>
+              <h2 class="spotlight-title">TicketFlix Theatre Slate</h2>
+              <p class="spotlight-desc">
+                Connect the local Express &amp; MySQL backend to display the featured release
+                and live showtime counts automatically.
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Movie Browsing Section -->
+    <section id="movies" class="movies-section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-heading">
+            <span class="section-kicker">Editorial Program</span>
+            <h2 class="section-title">Now Showing &amp; Upcoming</h2>
+          </div>
+          <div class="section-meta">
+            <span id="resultsCount" class="results-badge">Loading catalog...</span>
+            <button type="button" id="refreshBtn" class="btn btn-ghost" title="Reload movies from server">
+              <svg class="icon-refresh" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <polyline points="21 3 21 9 15 9" />
+              </svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Integrated Search & Genre Toolbar -->
+        <div class="controls-panel">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Search movies by title..."
+              aria-label="Search movies by title"
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              id="clearSearchBtn"
+              class="search-clear"
+              aria-label="Clear search"
+              hidden
+            >
+              &times;
+            </button>
+          </div>
+
+          <div id="genreFilters" class="genre-filters" role="group" aria-label="Filter movies by genre">
+            <button type="button" class="filter-chip is-active" data-genre="all">All Genres</button>
+          </div>
+        </div>
+
+        <!-- Status Containers: Loading, Error, Empty -->
+        <div id="loadingState" class="state-loading" aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Loading theatrical catalog from TicketFlix box office...</p>
+          <div class="skeleton-grid" aria-hidden="true">
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+          </div>
+        </div>
+
+        <div id="errorState" class="state-box state-error" role="alert" hidden>
+          <div class="state-icon" aria-hidden="true">!</div>
+          <h3>Box Office Connection Unavailable</h3>
+          <p id="errorMessage">
+            We could not connect to the TicketFlix backend server at http://localhost:5000.
+          </p>
+          <button type="button" id="retryBtn" class="btn btn-primary">Retry Connection</button>
+        </div>
+
+        <div id="emptyState" class="state-box state-empty" hidden>
+          <div class="state-icon" aria-hidden="true">&#127902;</div>
+          <h3 id="emptyTitle">No Movies Found</h3>
+          <p id="emptyMessage">Try clearing your search or selecting another genre.</p>
+          <button type="button" id="resetFiltersBtn" class="btn btn-secondary" hidden>
+            Reset Filters
+          </button>
+        </div>
+
+        <!-- Dynamic Movie Cards Grid -->
+        <div id="moviesGrid" class="movies-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Phase 4, Step 2: Showtimes & Interactive Seat Selection Workspace -->
+    <section id="bookingFlowSection" class="booking-flow-section" aria-live="polite" hidden>
+      <div class="container">
+        <div class="booking-topbar">
+          <button type="button" id="backToMoviesBtn" class="btn btn-secondary btn-sm">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5" />
+              <path d="m12 19-7-7 7-7" />
+            </svg>
+            <span>Back to Movies</span>
+          </button>
+
+          <div class="booking-step-crumbs" aria-label="Booking progress">
+            <span class="crumb-pill is-active" id="crumbShowtimes">1. Select Showtime</span>
+            <span class="crumb-sep" aria-hidden="true">&rarr;</span>
+            <span class="crumb-pill" id="crumbSeats">2. Select Seats</span>
+            <span class="crumb-sep" aria-hidden="true">&rarr;</span>
+            <span class="crumb-pill" id="crumbCheckout">3. Customer &amp; Review</span>
+            <span class="crumb-sep" aria-hidden="true">&rarr;</span>
+            <span class="crumb-pill" id="crumbPayment">4. Demo Payment</span>
+          </div>
+        </div>
+
+        <!-- Selected Movie Context Banner -->
+        <div class="selected-movie-banner booking-panel">
+          <div class="selected-movie-info">
+            <span class="section-kicker">Selected Film</span>
+            <h1 id="selectedMovieTitle" class="selected-movie-title"></h1>
+            <div id="selectedMovieMeta" class="spotlight-meta"></div>
+            <p id="selectedMovieDesc" class="selected-movie-desc"></p>
+          </div>
+          <div class="selected-movie-actions">
+            <button type="button" id="refreshShowsBtn" class="btn btn-ghost">
+              <svg class="icon-refresh" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <polyline points="21 3 21 9 15 9" />
+              </svg>
+              <span>Refresh Showtimes</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 1: Showtimes Container -->
+        <div class="showtimes-block">
+          <div class="section-header showtimes-header">
+            <div>
+              <span class="section-kicker">Step 1</span>
+              <h2 class="section-title">Choose a Showtime</h2>
+            </div>
+            <span id="showsCountBadge" class="results-badge">Loading showtimes...</span>
+          </div>
+
+          <div id="showsLoadingState" class="state-loading" hidden>
+            <div class="spinner" aria-hidden="true"></div>
+            <p>Loading scheduled showtimes...</p>
+          </div>
+
+          <div id="showsErrorState" class="state-box state-error" role="alert" hidden>
+            <div class="state-icon" aria-hidden="true">!</div>
+            <h3>Unable to Load Showtimes</h3>
+            <p id="showsErrorMessage">Could not retrieve showtimes for this movie.</p>
+            <button type="button" id="retryShowsBtn" class="btn btn-primary">Retry Showtimes</button>
+          </div>
+
+          <div id="showsEmptyState" class="state-box state-empty" hidden>
+            <div class="state-icon" aria-hidden="true">&#127915;</div>
+            <h3>No Scheduled Shows</h3>
+            <p id="showsEmptyMessage">
+              There are currently no upcoming shows scheduled for this movie.
+            </p>
+            <button type="button" id="emptyBackToMoviesBtn" class="btn btn-secondary">
+              Browse Other Movies
+            </button>
+          </div>
+
+          <div id="showtimesGrid" class="showtimes-grid"></div>
+        </div>
+
+        <!-- Step 2: Seat Map & Booking Summary -->
+        <div id="seatWorkspace" class="seat-workspace" hidden>
+          <div class="seat-map-panel booking-panel">
+            <div class="seat-map-header">
+              <div>
+                <span class="section-kicker">Step 2 &bull; Interactive Seat Map</span>
+                <h2 class="section-title seat-map-title">Select Your Seats</h2>
+                <p id="seatShowSubtitle" class="seat-show-subtitle"></p>
+              </div>
+              <div class="seat-map-controls">
+                <span id="seatAvailabilityBadge" class="shows-badge shows-badge--available"></span>
+                <button type="button" id="refreshAvailabilityBtn" class="btn btn-ghost">
+                  <svg class="icon-refresh" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                    <polyline points="21 3 21 9 15 9" />
+                  </svg>
+                  <span>Refresh Seats</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="seatsLoadingState" class="state-loading" hidden>
+              <div class="spinner" aria-hidden="true"></div>
+              <p>Fetching live seat availability...</p>
+            </div>
+
+            <div id="seatsErrorState" class="state-box state-error" role="alert" hidden>
+              <div class="state-icon" aria-hidden="true">!</div>
+              <h3>Unable to Load Seat Map</h3>
+              <p id="seatsErrorMessage">Could not retrieve seat availability.</p>
+              <button type="button" id="retrySeatsBtn" class="btn btn-primary">Retry Availability</button>
+            </div>
+
+            <div id="seatStage" hidden>
+              <div class="seat-legend" aria-label="Seat status legend">
+                <div class="legend-item">
+                  <span class="seat-chair seat-chair--sample seat-cell--available" aria-hidden="true">
+                    <svg class="chair-svg" viewBox="0 0 44 40" focusable="false">
+                      <rect class="chair-arm" x="2" y="9" width="6" height="22" rx="3" />
+                      <rect class="chair-arm" x="36" y="9" width="6" height="22" rx="3" />
+                      <rect class="chair-cushion" x="8" y="5" width="28" height="23" rx="6" />
+                      <path class="chair-back" d="M6 27 C6 24, 38 24, 38 27 L38 34 C38 37, 6 37, 6 34 Z" />
+                    </svg>
+                  </span>
+                  <span>Available</span>
+                </div>
+                <div class="legend-item">
+                  <span class="seat-chair seat-chair--sample seat-cell--selected" aria-hidden="true">
+                    <svg class="chair-svg" viewBox="0 0 44 40" focusable="false">
+                      <rect class="chair-arm" x="2" y="9" width="6" height="22" rx="3" />
+                      <rect class="chair-arm" x="36" y="9" width="6" height="22" rx="3" />
+                      <rect class="chair-cushion" x="8" y="5" width="28" height="23" rx="6" />
+                      <path class="chair-back" d="M6 27 C6 24, 38 24, 38 27 L38 34 C38 37, 6 37, 6 34 Z" />
+                    </svg>
+                  </span>
+                  <span>Selected</span>
+                </div>
+                <div class="legend-item">
+                  <span class="seat-chair seat-chair--sample seat-cell--occupied" aria-hidden="true">
+                    <svg class="chair-svg" viewBox="0 0 44 40" focusable="false">
+                      <rect class="chair-arm" x="2" y="9" width="6" height="22" rx="3" />
+                      <rect class="chair-arm" x="36" y="9" width="6" height="22" rx="3" />
+                      <rect class="chair-cushion" x="8" y="5" width="28" height="23" rx="6" />
+                      <path class="chair-back" d="M6 27 C6 24, 38 24, 38 27 L38 34 C38 37, 6 37, 6 34 Z" />
+                    </svg>
+                  </span>
+                  <span>Occupied</span>
+                </div>
+              </div>
+
+              <div class="screen-indicator" aria-hidden="true">
+                <svg class="cinema-screen-svg" viewBox="0 0 560 44" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="screenStrokeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="rgba(56, 189, 248, 0.05)" />
+                      <stop offset="20%" stop-color="#3b82f6" />
+                      <stop offset="50%" stop-color="#38bdf8" />
+                      <stop offset="80%" stop-color="#3b82f6" />
+                      <stop offset="100%" stop-color="rgba(56, 189, 248, 0.05)" />
+                    </linearGradient>
+                    <linearGradient id="screenGlowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="rgba(56, 189, 248, 0.24)" />
+                      <stop offset="100%" stop-color="rgba(37, 99, 235, 0)" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M 20 14 Q 280 2 540 14 L 520 44 Q 280 34 40 44 Z" fill="url(#screenGlowGrad)" />
+                  <path d="M 20 14 Q 280 2 540 14" fill="none" stroke="url(#screenStrokeGrad)" stroke-width="5" stroke-linecap="round" />
+                </svg>
+                <span class="screen-label">CINEMA SCREEN THIS WAY</span>
+              </div>
+
+              <div class="seat-grid-scroll">
+                <div id="seatGrid" class="seat-grid" role="group" aria-label="Auditorium seat map"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Booking Summary Panel -->
+          <aside class="booking-summary-panel" aria-label="Booking summary">
+            <span class="section-kicker">Reservation Preview</span>
+            <h3 class="summary-heading">Booking Summary</h3>
+
+            <dl class="summary-details">
+              <div class="summary-row">
+                <dt>Movie</dt>
+                <dd id="summaryMovie">--</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Screen</dt>
+                <dd id="summaryScreen">--</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Showtime</dt>
+                <dd id="summaryShowtime">--</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Price per Seat</dt>
+                <dd id="summaryUnitPrice">--</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Selected Seats</dt>
+                <dd id="summarySeatCount">0</dd>
+              </div>
+            </dl>
+
+            <div class="summary-seats-box">
+              <div class="summary-seats-label">Seat Numbers</div>
+              <div id="summarySeatsEmpty" class="summary-seats-empty">
+                No seats selected yet. Click available seats on the map to preview your booking.
+              </div>
+              <div id="summarySeatPills" class="summary-seat-pills" hidden></div>
+            </div>
+
+            <div class="summary-total-row">
+              <span>Estimated Total</span>
+              <strong id="summaryTotalPrice">&#8377;0.00</strong>
+            </div>
+
+            <div class="summary-actions">
+              <button type="button" id="clearSeatsBtn" class="btn btn-secondary btn-sm" disabled>
+                Clear Selection
+              </button>
+              <button type="button" id="proceedCheckoutBtn" class="btn btn-primary" disabled>
+                Continue to Checkout
+              </button>
+            </div>
+            <p class="summary-note">
+              Click Continue to Checkout to enter customer details and confirm your seats.
+            </p>
+          </aside>
+        </div>
+
+        <!-- Step 3: Customer Details & Final Booking Review -->
+        <div id="checkoutStage" class="checkout-workspace" hidden>
+          <div class="checkout-form-panel booking-panel">
+            <div class="checkout-panel-header">
+              <div>
+                <span class="section-kicker">Step 3 &bull; Guest Information</span>
+                <h2 class="section-title seat-map-title">Customer Details</h2>
+                <p class="seat-show-subtitle">
+                  Enter your details below. Existing customers are matched automatically by email.
+                </p>
+              </div>
+              <button type="button" id="backToSeatsBtn" class="btn btn-secondary btn-sm">
+                &larr; Modify Seats
+              </button>
+            </div>
+
+            <div id="checkoutErrorBanner" class="checkout-alert checkout-alert--error" role="alert" hidden>
+              <strong id="checkoutErrorTitle">Booking Could Not Be Completed</strong>
+              <p id="checkoutErrorText"></p>
+            </div>
+
+            <form id="customerForm" class="customer-form" novalidate>
+              <div class="form-group">
+                <label for="customerEmail" class="form-label">Email Address <span class="required-star">*</span></label>
+                <div class="email-lookup-row">
+                  <input
+                    type="email"
+                    id="customerEmail"
+                    name="email"
+                    class="form-input"
+                    placeholder="e.g. aarav.sharma@example.com"
+                    maxlength="150"
+                    required
+                    autocomplete="email"
+                  />
+                  <button type="button" id="lookupEmailBtn" class="btn btn-ghost btn-sm">
+                    Check Email
+                  </button>
+                </div>
+                <p id="emailMatchHint" class="field-hint" hidden></p>
+                <p id="emailError" class="field-error" hidden></p>
+              </div>
+
+              <div class="form-group">
+                <label for="customerName" class="form-label">Full Name <span class="required-star">*</span></label>
+                <input
+                  type="text"
+                  id="customerName"
+                  name="customer_name"
+                  class="form-input"
+                  placeholder="e.g. Aarav Sharma"
+                  maxlength="100"
+                  required
+                  autocomplete="name"
+                />
+                <p id="nameError" class="field-error" hidden></p>
+              </div>
+
+              <div class="form-group">
+                <label for="customerPhone" class="form-label">Phone Number <span class="required-star">*</span></label>
+                <input
+                  type="tel"
+                  id="customerPhone"
+                  name="phone"
+                  class="form-input"
+                  placeholder="e.g. 9876543210"
+                  maxlength="15"
+                  required
+                  autocomplete="tel"
+                />
+                <p id="phoneError" class="field-error" hidden></p>
+              </div>
+            </form>
+          </div>
+
+          <aside class="checkout-card booking-summary-panel" aria-label="Final booking review">
+            <span class="section-kicker">Step 4 &bull; Final Review</span>
+            <h3 class="summary-heading">Review &amp; Confirm Booking</h3>
+
+            <dl class="summary-details">
+              <div class="summary-row">
+                <dt>Customer Name</dt>
+                <dd id="reviewCustomerName">--</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Email</dt>
+                <dd id="reviewCustomerEmail">--</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Phone</dt>
+                <dd id="reviewCustomerPhone">--</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Movie</dt>
+                <dd id="reviewMovie">--</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Screen</dt>
+                <dd id="reviewScreen">--</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Showtime</dt>
+                <dd id="reviewShowtime">--</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Number of Seats</dt>
+                <dd id="reviewSeatCount">0</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Price per Seat</dt>
+                <dd id="reviewUnitPrice">--</dd>
+              </div>
+            </dl>
+
+            <div class="summary-seats-box">
+              <div class="summary-seats-label">Selected Seat Numbers</div>
+              <div id="reviewSeatPills" class="summary-seat-pills"></div>
+            </div>
+
+            <div class="summary-total-row">
+              <span>Total Amount</span>
+              <strong id="reviewTotalPrice">&#8377;0.00</strong>
+            </div>
+
+            <div class="checkout-actions">
+              <button type="submit" form="customerForm" id="confirmBookingBtn" class="btn btn-primary">
+                Proceed to Payment
+              </button>
+              <button type="button" id="reviewModifySeatsBtn" class="btn btn-secondary btn-sm">
+                Modify Seat Selection
+              </button>
+            </div>
+            <p class="summary-note">
+              Next: Review your payable total in the demonstration payment step.
+            </p>
+          </aside>
+        </div>
+
+        <!-- Step 4: Demo Payment Confirmation Step -->
+        <div id="demoPaymentStage" class="payment-panel booking-panel" hidden>
+          <div class="checkout-panel-header">
+            <div>
+              <span class="section-kicker">Step 4 &bull; Coursework Simulation</span>
+              <h2 class="section-title seat-map-title">Demo Payment</h2>
+              <p class="seat-show-subtitle">
+                Review your ticket total and complete the demonstration payment to confirm your seats.
+              </p>
+            </div>
+            <button type="button" id="backToCustomerBtn" class="btn btn-secondary btn-sm">
+              &larr; Edit Customer Details
+            </button>
+          </div>
+
+          <div class="demo-payment-notice" role="note">
+            <span class="demo-pill">DEMO PAYMENT</span>
+            <span>
+              This is a simulated payment step for DBMS coursework demonstration. No real card, UPI, or money transfer occurs.
+            </span>
+          </div>
+
+          <div id="paymentErrorBanner" class="checkout-alert checkout-alert--error" role="alert" hidden>
+            <strong id="paymentErrorTitle">Payment &amp; Booking Could Not Be Completed</strong>
+            <p id="paymentErrorText"></p>
+            <div class="payment-error-actions">
+              <button type="button" id="paymentModifySeatsBtn" class="btn btn-secondary btn-sm">
+                Modify Seat Selection
+              </button>
+            </div>
+          </div>
+
+          <div class="payment-summary-card">
+            <dl class="summary-details">
+              <div class="summary-row">
+                <dt>Movie Title</dt>
+                <dd id="payMovieTitle">--</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Screen &amp; Showtime</dt>
+                <dd id="payShowtime">--</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Customer</dt>
+                <dd id="payCustomer">--</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Number of Tickets</dt>
+                <dd id="payTicketCount">0</dd>
+              </div>
+              <div class="summary-row">
+                <dt>Price per Ticket</dt>
+                <dd id="payUnitPrice">&#8377;0.00</dd>
+              </div>
+            </dl>
+
+            <div class="summary-seats-box">
+              <div class="summary-seats-label">Selected Seats</div>
+              <div id="paySeatPills" class="summary-seat-pills"></div>
+            </div>
+
+            <div class="summary-total-row">
+              <span>Total Payable Amount</span>
+              <strong id="payTotalAmount">&#8377;0.00</strong>
+            </div>
+
+            <div class="payment-actions">
+              <button type="button" id="payModifySeatsBtn" class="btn btn-secondary btn-sm">
+                Modify Seats
+              </button>
+              <button type="button" id="payNowBtn" class="btn btn-primary payment-cta-btn">
+                Pay &#8377;0.00
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 5: Final Booking Confirmation Stage (Shown after popup is closed) -->
+        <div id="confirmationStage" class="confirmation-panel booking-panel" hidden>
+          <div class="confirmation-header">
+            <div class="confirmation-badge" aria-hidden="true">&#10003;</div>
+            <div>
+              <span class="section-kicker">Reservation Complete</span>
+              <h2 class="confirmation-title">Booking Confirmed!</h2>
+              <p class="confirmation-subtitle">
+                Your tickets have been reserved in the TicketFlix box office.
+              </p>
+            </div>
+          </div>
+
+          <div class="confirmation-grid">
+            <div class="confirmation-card">
+              <h3 class="confirmation-card-title">Show &amp; Customer Details</h3>
+              <dl class="summary-details">
+                <div class="summary-row">
+                  <dt>Customer</dt>
+                  <dd id="confirmCustomerName">--</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>Email</dt>
+                  <dd id="confirmCustomerEmail">--</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>Phone</dt>
+                  <dd id="confirmCustomerPhone">--</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>Movie</dt>
+                  <dd id="confirmMovie">--</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>Screen</dt>
+                  <dd id="confirmScreen">--</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>Showtime</dt>
+                  <dd id="confirmShowtime">--</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="confirmation-card">
+              <h3 class="confirmation-card-title">Confirmed Tickets</h3>
+              <div id="confirmTicketList" class="confirm-ticket-list"></div>
+              <div class="confirmation-totals">
+                <div class="summary-row">
+                  <dt>Total Seats Booked</dt>
+                  <dd id="confirmTotalSeats">0</dd>
+                </div>
+                <div class="summary-total-row confirmation-total-row">
+                  <span>Total Ticket Price</span>
+                  <strong id="confirmTotalPrice">&#8377;0.00</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="confirmation-actions">
+            <button type="button" id="bookMoreSeatsBtn" class="btn btn-secondary">
+              Book Another Seat for This Show
+            </button>
+            <button type="button" id="confirmBackToMoviesBtn" class="btn btn-primary">
+              Browse More Movies
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Phase 4, Step 4: Booking History & Cancellation -->
+    <section id="bookingsSection" class="bookings-section" aria-live="polite" hidden>
+      <div class="container">
+        <div class="booking-topbar">
+          <button type="button" id="historyBackToMoviesBtn" class="btn btn-secondary btn-sm">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5" />
+              <path d="m12 19-7-7 7-7" />
+            </svg>
+            <span>Back to Movies</span>
+          </button>
+          <span id="historyCountBadge" class="results-badge">Loading bookings...</span>
+        </div>
+
+        <div class="section-header">
+          <div class="section-heading">
+            <span class="section-kicker">Reservation Ledger</span>
+            <h2 class="section-title">Booking History</h2>
+          </div>
+          <div class="section-meta">
+            <button type="button" id="refreshHistoryBtn" class="btn btn-ghost" title="Reload bookings from server">
+              <svg class="icon-refresh" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <polyline points="21 3 21 9 15 9" />
+              </svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Lookup Controls -->
+        <div class="controls-panel history-controls">
+          <div class="history-search-grid">
+            <div class="search-box history-search-field">
+              <svg class="search-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                type="search"
+                id="bookingEmailSearchInput"
+                class="search-input"
+                placeholder="Filter by customer email..."
+                aria-label="Filter bookings by customer email"
+                autocomplete="off"
+              />
+              <button
+                type="button"
+                id="clearBookingEmailBtn"
+                class="search-clear"
+                aria-label="Clear email filter"
+                hidden
+              >
+                &times;
+              </button>
+            </div>
+
+            <form id="bookingIdLookupForm" class="booking-id-lookup" novalidate>
+              <input
+                type="text"
+                id="bookingIdSearchInput"
+                class="search-input booking-id-input"
+                placeholder="Booking ID (e.g. 1)"
+                aria-label="Search by Booking ID"
+                autocomplete="off"
+              />
+              <button type="submit" id="findBookingIdBtn" class="btn btn-primary btn-sm">
+                Find ID
+              </button>
+              <button type="button" id="clearBookingFiltersBtn" class="btn btn-ghost btn-sm" hidden>
+                Clear
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Feedback Banner (Success / Lookup Error) -->
+        <div id="historyFeedbackBanner" class="checkout-alert" role="status" hidden>
+          <strong id="historyFeedbackTitle"></strong>
+          <p id="historyFeedbackText"></p>
+        </div>
+
+        <!-- Status Containers -->
+        <div id="historyLoadingState" class="state-loading" hidden>
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Loading booking records from TicketFlix database...</p>
+          <div class="skeleton-grid" aria-hidden="true">
+            <div class="skeleton-card history-skeleton-card"></div>
+            <div class="skeleton-card history-skeleton-card"></div>
+            <div class="skeleton-card history-skeleton-card"></div>
+          </div>
+        </div>
+
+        <div id="historyErrorState" class="state-box state-error" role="alert" hidden>
+          <div class="state-icon" aria-hidden="true">!</div>
+          <h3>Unable to Load Booking History</h3>
+          <p id="historyErrorMessage">Could not retrieve bookings from the server.</p>
+          <button type="button" id="retryHistoryBtn" class="btn btn-primary">Retry</button>
+        </div>
+
+        <div id="historyEmptyState" class="state-box state-empty" hidden>
+          <div class="state-icon" aria-hidden="true">&#127915;</div>
+          <h3 id="historyEmptyTitle">No Bookings Found</h3>
+          <p id="historyEmptyMessage">No booking records match your current search.</p>
+          <button type="button" id="resetHistoryFiltersBtn" class="btn btn-secondary" hidden>
+            Show All Bookings
+          </button>
+        </div>
+
+        <!-- Booking History Cards Grid -->
+        <div id="bookingsGrid" class="bookings-grid"></div>
+      </div>
+    </section>
+
+    <!-- Phase 4, Step 5: Admin Management Dashboard -->
+    <section id="adminSection" class="admin-section" aria-live="polite" hidden>
+      <div class="container">
+        <div class="booking-topbar">
+          <button type="button" id="adminBackToMoviesBtn" class="btn btn-secondary btn-sm">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5" />
+              <path d="m12 19-7-7 7-7" />
+            </svg>
+            <span>Back to Movies</span>
+          </button>
+          <button type="button" id="refreshAdminBtn" class="btn btn-ghost" title="Reload admin dashboard data">
+            <svg class="icon-refresh" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+            <span>Refresh Data</span>
+          </button>
+        </div>
+
+        <div class="section-header">
+          <div class="section-heading">
+            <span class="section-kicker">Box Office Administration</span>
+            <h2 class="section-title">Admin Management Dashboard</h2>
+          </div>
+        </div>
+
+        <!-- Dashboard Overview KPIs -->
+        <div class="admin-stats-grid" aria-label="Dashboard statistics">
+          <div class="admin-stat-card booking-panel">
+            <span class="admin-stat-label">Total Movies</span>
+            <strong id="adminTotalMovies" class="admin-stat-value">--</strong>
+            <span class="admin-stat-sub">Catalog entries in MOVIES</span>
+          </div>
+          <div class="admin-stat-card booking-panel">
+            <span class="admin-stat-label">Total Shows</span>
+            <strong id="adminTotalShows" class="admin-stat-value">--</strong>
+            <span class="admin-stat-sub">Scheduled screenings in SHOWS</span>
+          </div>
+          <div class="admin-stat-card booking-panel">
+            <span class="admin-stat-label">Total Bookings</span>
+            <strong id="adminTotalBookings" class="admin-stat-value">--</strong>
+            <span class="admin-stat-sub">Confirmed seats in BOOKINGS</span>
+          </div>
+        </div>
+
+        <!-- Admin Feedback Banner -->
+        <div id="adminFeedbackBanner" class="checkout-alert" role="status" hidden>
+          <strong id="adminFeedbackTitle"></strong>
+          <p id="adminFeedbackText"></p>
+        </div>
+
+        <!-- Loading / Error States -->
+        <div id="adminLoadingState" class="state-loading" hidden>
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Loading movies, shows, and booking metrics...</p>
+        </div>
+
+        <div id="adminErrorState" class="state-box state-error" role="alert" hidden>
+          <div class="state-icon" aria-hidden="true">!</div>
+          <h3>Unable to Load Admin Dashboard</h3>
+          <p id="adminErrorMessage">Could not retrieve data from the TicketFlix backend.</p>
+          <button type="button" id="retryAdminBtn" class="btn btn-primary">Retry</button>
+        </div>
+
+        <!-- Admin Tab Switcher & Management Panels -->
+        <div id="adminWorkspace" hidden>
+          <div class="admin-tabs" role="tablist" aria-label="Admin management sections">
+            <button
+              type="button"
+              id="tabMoviesBtn"
+              class="filter-chip is-active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="adminMoviesPanel"
+            >
+              Movie Management
+            </button>
+            <button
+              type="button"
+              id="tabShowsBtn"
+              class="filter-chip"
+              role="tab"
+              aria-selected="false"
+              aria-controls="adminShowsPanel"
+            >
+              Show Management
+            </button>
+          </div>
+
+          <!-- Movie Management Panel -->
+          <div id="adminMoviesPanel" class="admin-panel booking-panel" role="tabpanel">
+            <div class="admin-panel-header">
+              <div>
+                <h3 class="admin-panel-title">Movies Catalog</h3>
+                <p class="admin-panel-sub">Add, edit, inspect, or safely remove movies.</p>
+              </div>
+              <button type="button" id="openAddMovieBtn" class="btn btn-primary btn-sm">
+                + Add Movie
+              </button>
+            </div>
+
+            <div id="adminMoviesEmpty" class="state-box state-empty" hidden>
+              <h3>No Movies Found</h3>
+              <p>Click "+ Add Movie" to add your first title.</p>
+            </div>
+
+            <div class="admin-table-wrap">
+              <table id="adminMoviesTable" class="admin-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Genre</th>
+                    <th>Language</th>
+                    <th>Duration</th>
+                    <th>Release Date</th>
+                    <th>Shows</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminMoviesTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Show Management Panel -->
+          <div id="adminShowsPanel" class="admin-panel booking-panel" role="tabpanel" hidden>
+            <div class="admin-panel-header">
+              <div>
+                <h3 class="admin-panel-title">Scheduled Shows</h3>
+                <p class="admin-panel-sub">Manage showtimes, screens, ticket pricing, and seat capacities.</p>
+              </div>
+              <button type="button" id="openAddShowBtn" class="btn btn-primary btn-sm">
+                + Add Show
+              </button>
+            </div>
+
+            <div id="adminShowsEmpty" class="state-box state-empty" hidden>
+              <h3>No Shows Scheduled</h3>
+              <p>Click "+ Add Show" to schedule a screening.</p>
+            </div>
+
+            <div class="admin-table-wrap">
+              <table id="adminShowsTable" class="admin-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Movie</th>
+                    <th>Screen</th>
+                    <th>Show Date &amp; Time</th>
+                    <th>Price</th>
+                    <th>Total Seats</th>
+                    <th>Available</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminShowsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BookMyShow-Inspired Ticket Confirmation Modal -->
+  <div
+    id="ticketModal"
+    class="ticket-modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalBookingHeading"
+    hidden
+  >
+    <div class="ticket-modal-card">
+      <div class="ticket-modal-topbar">
+        <div class="ticket-brand">
+          <span class="brand-icon ticket-brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+              <path d="M13 5v2" />
+              <path d="M13 17v2" />
+              <path d="M13 11v2" />
+            </svg>
+          </span>
+          <span class="brand-text ticket-brand-text">Ticket<span class="brand-accent">Flix</span></span>
+        </div>
+        <button
+          type="button"
+          id="modalCloseTopBtn"
+          class="ticket-modal-close"
+          aria-label="Close ticket confirmation popup"
+        >
+          &times;
+        </button>
+      </div>
+
+      <div class="ticket-success-hero">
+        <div class="ticket-success-icon" aria-hidden="true">&#10003;</div>
+        <span class="ticket-status-pill">Reservation Confirmed &bull; Demo Paid</span>
+        <h2 id="modalBookingHeading" class="ticket-modal-heading">Booking Confirmed!</h2>
+      </div>
+
+      <div class="ticket-section-body">
+        <div class="ticket-movie-header">
+          <h3 id="modalMovieTitle" class="ticket-movie-title">--</h3>
+          <p id="modalMovieMeta" class="ticket-movie-meta">--</p>
+        </div>
+
+        <dl class="ticket-meta-grid">
+          <div class="ticket-meta-item">
+            <dt>Screen</dt>
+            <dd id="modalScreen">--</dd>
+          </div>
+          <div class="ticket-meta-item">
+            <dt>Show Date &amp; Time</dt>
+            <dd id="modalShowtime">--</dd>
+          </div>
+          <div class="ticket-meta-item">
+            <dt>Customer</dt>
+            <dd id="modalCustomerName">--</dd>
+          </div>
+          <div class="ticket-meta-item">
+            <dt>Tickets</dt>
+            <dd id="modalTicketCount">0</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Perforated Ticket Tear Line -->
+      <div class="ticket-perforation" aria-hidden="true">
+        <span class="ticket-notch ticket-notch--left"></span>
+        <span class="ticket-dashed-line"></span>
+        <span class="ticket-notch ticket-notch--right"></span>
+      </div>
+
+      <div class="ticket-section-stub">
+        <div class="ticket-seats-header">
+          <span class="summary-seats-label">Confirmed Seats &amp; Booking IDs</span>
+          <span class="demo-pill">Demo Payment</span>
+        </div>
+        <div id="modalTicketsList" class="modal-tickets-list"></div>
+
+        <div class="ticket-total-bar">
+          <span>Total Amount (Demo Payment)</span>
+          <strong id="modalTotalAmount">&#8377;0.00</strong>
+        </div>
+      </div>
+
+      <div class="ticket-modal-footer">
+        <button type="button" id="modalPrintBtn" class="btn btn-ghost btn-sm">
+          Print Ticket
+        </button>
+        <div class="ticket-modal-footer-right">
+          <button type="button" id="modalCloseBtn" class="btn btn-secondary btn-sm">
+            Close
+          </button>
+          <button type="button" id="modalViewDetailsBtn" class="btn btn-primary btn-sm">
+            View Booking Details
+          </button>
+        </div>
+      </div>
+      <div class="ticket-bottom-perforation" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <!-- Booking Details Modal -->
+  <div
+    id="bookingDetailsModal"
+    class="ticket-modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="detailsModalTitle"
+    hidden
+  >
+    <div class="details-modal-card booking-panel">
+      <div class="details-modal-header">
+        <div>
+          <span class="section-kicker">Reservation Record</span>
+          <h2 id="detailsModalTitle" class="details-modal-title">Booking Details</h2>
+        </div>
+        <button
+          type="button"
+          id="detailsModalCloseTopBtn"
+          class="ticket-modal-close"
+          aria-label="Close booking details"
+        >
+          &times;
+        </button>
+      </div>
+
+      <dl class="summary-details details-modal-list">
+        <div class="summary-row">
+          <dt>Booking ID</dt>
+          <dd id="detailBookingId">--</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Customer Name</dt>
+          <dd id="detailCustomerName">--</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Customer Email</dt>
+          <dd id="detailCustomerEmail">--</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Phone</dt>
+          <dd id="detailCustomerPhone">--</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Movie</dt>
+          <dd id="detailMovieTitle">--</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Screen</dt>
+          <dd id="detailScreenName">--</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Show Date &amp; Time</dt>
+          <dd id="detailShowtime">--</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Seat Number</dt>
+          <dd id="detailSeatNumber">--</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Ticket Price</dt>
+          <dd id="detailTicketPrice">--</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Booked On</dt>
+          <dd id="detailBookingDate">--</dd>
+        </div>
+      </dl>
+
+      <div class="details-modal-footer">
+        <button type="button" id="detailsModalCloseBtn" class="btn btn-secondary btn-sm">
+          Close
+        </button>
+        <button type="button" id="detailsModalCancelBtn" class="btn btn-danger btn-sm">
+          Cancel Booking
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Cancellation Confirmation Dialog -->
+  <div
+    id="cancelConfirmModal"
+    class="ticket-modal-overlay"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="cancelModalTitle"
+    hidden
+  >
+    <div class="details-modal-card cancel-modal-card booking-panel">
+      <div class="details-modal-header">
+        <div>
+          <span class="section-kicker cancel-kicker">Confirm Action</span>
+          <h2 id="cancelModalTitle" class="details-modal-title">Cancel This Booking?</h2>
+        </div>
+        <button
+          type="button"
+          id="cancelModalCloseTopBtn"
+          class="ticket-modal-close"
+          aria-label="Close cancellation dialog"
+        >
+          &times;
+        </button>
+      </div>
+
+      <p class="cancel-warning-text">
+        Cancelling this reservation permanently deletes the booking record and releases the seat back to available inventory.
+      </p>
+
+      <div id="cancelModalError" class="checkout-alert checkout-alert--error" role="alert" hidden>
+        <strong>Cancellation Failed</strong>
+        <p id="cancelModalErrorText"></p>
+      </div>
+
+      <dl class="summary-details cancel-summary-box">
+        <div class="summary-row">
+          <dt>Booking ID</dt>
+          <dd id="cancelBookingId">--</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Movie</dt>
+          <dd id="cancelMovieTitle">--</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Showtime</dt>
+          <dd id="cancelShowtime">--</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Seat Number</dt>
+          <dd id="cancelSeatNumber">--</dd>
+        </div>
+      </dl>
+
+      <div class="details-modal-footer">
+        <button type="button" id="cancelKeepBtn" class="btn btn-secondary btn-sm">
+          Keep Booking
+        </button>
+        <button type="button" id="confirmCancelBtn" class="btn btn-danger btn-sm">
+          Confirm Cancellation
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Add/Edit Movie Modal -->
+  <div
+    id="adminMovieModal"
+    class="ticket-modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="movieModalTitle"
+    hidden
+  >
+    <div class="details-modal-card admin-form-modal booking-panel">
+      <div class="details-modal-header">
+        <div>
+          <span class="section-kicker" id="movieModalKicker">Movie Catalog</span>
+          <h2 id="movieModalTitle" class="details-modal-title">Add Movie</h2>
+        </div>
+        <button type="button" id="movieModalCloseTopBtn" class="ticket-modal-close" aria-label="Close movie modal">
+          &times;
+        </button>
+      </div>
+
+      <div id="movieModalError" class="checkout-alert checkout-alert--error" role="alert" hidden>
+        <strong>Unable to Save Movie</strong>
+        <p id="movieModalErrorText"></p>
+      </div>
+
+      <form id="adminMovieForm" class="customer-form" novalidate>
+        <div class="admin-form-grid">
+          <div class="form-group admin-form-span2">
+            <label for="movieTitleInput" class="form-label">Title <span class="required-star">*</span></label>
+            <input type="text" id="movieTitleInput" class="form-input" maxlength="100" required />
+            <p id="movieTitleError" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-group">
+            <label for="movieGenreInput" class="form-label">Genre <span class="required-star">*</span></label>
+            <input type="text" id="movieGenreInput" class="form-input" maxlength="50" placeholder="e.g. Sci-Fi" required />
+            <p id="movieGenreError" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-group">
+            <label for="movieLanguageInput" class="form-label">Language <span class="required-star">*</span></label>
+            <input type="text" id="movieLanguageInput" class="form-input" maxlength="40" placeholder="e.g. English" required />
+            <p id="movieLanguageError" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-group">
+            <label for="movieDurationInput" class="form-label">Duration (minutes) <span class="required-star">*</span></label>
+            <input type="number" id="movieDurationInput" class="form-input" min="1" step="1" required />
+            <p id="movieDurationError" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-group">
+            <label for="movieReleaseDateInput" class="form-label">Release Date</label>
+            <input type="date" id="movieReleaseDateInput" class="form-input" />
+            <p id="movieReleaseDateError" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-group admin-form-span2">
+            <label for="moviePosterUrlInput" class="form-label">Poster URL (optional)</label>
+            <input type="url" id="moviePosterUrlInput" class="form-input" maxlength="500" placeholder="https://example.com/poster.jpg" />
+            <p id="moviePosterUrlError" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-group admin-form-span2">
+            <label for="movieDescriptionInput" class="form-label">Description</label>
+            <textarea id="movieDescriptionInput" class="form-input form-textarea" rows="3" placeholder="Brief movie synopsis..."></textarea>
+          </div>
+        </div>
+
+        <div class="details-modal-footer">
+          <button type="button" id="movieModalCancelBtn" class="btn btn-secondary btn-sm">Cancel</button>
+          <button type="submit" id="movieModalSaveBtn" class="btn btn-primary btn-sm">Save Movie</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Add/Edit Show Modal -->
+  <div
+    id="adminShowModal"
+    class="ticket-modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="showModalTitle"
+    hidden
+  >
+    <div class="details-modal-card admin-form-modal booking-panel">
+      <div class="details-modal-header">
+        <div>
+          <span class="section-kicker" id="showModalKicker">Show Scheduling</span>
+          <h2 id="showModalTitle" class="details-modal-title">Add Show</h2>
+        </div>
+        <button type="button" id="showModalCloseTopBtn" class="ticket-modal-close" aria-label="Close show modal">
+          &times;
+        </button>
+      </div>
+
+      <div id="showModalError" class="checkout-alert checkout-alert--error" role="alert" hidden>
+        <strong>Unable to Save Show</strong>
+        <p id="showModalErrorText"></p>
+      </div>
+
+      <form id="adminShowForm" class="customer-form" novalidate>
+        <div class="admin-form-grid">
+          <div class="form-group admin-form-span2">
+            <label for="showMovieSelect" class="form-label">Movie <span class="required-star">*</span></label>
+            <select id="showMovieSelect" class="form-input" required></select>
+            <p id="showMovieError" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-group">
+            <label for="showScreenInput" class="form-label">Screen Name <span class="required-star">*</span></label>
+            <input type="text" id="showScreenInput" class="form-input" maxlength="30" placeholder="e.g. IMAX 1" required />
+            <p id="showScreenError" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-group">
+            <label for="showDatetimeInput" class="form-label">Show Date &amp; Time <span class="required-star">*</span></label>
+            <input type="datetime-local" id="showDatetimeInput" class="form-input" required />
+            <p id="showDatetimeError" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-group">
+            <label for="showPriceInput" class="form-label">Ticket Price (&#8377;) <span class="required-star">*</span></label>
+            <input type="number" id="showPriceInput" class="form-input" min="0.01" step="0.01" required />
+            <p id="showPriceError" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-group">
+            <label for="showSeatsInput" class="form-label">Total Seats <span class="required-star">*</span></label>
+            <input type="number" id="showSeatsInput" class="form-input" min="1" step="1" required />
+            <p id="showBookedSeatsHint" class="field-hint is-new" hidden></p>
+            <p id="showSeatsError" class="field-error" hidden></p>
+          </div>
+        </div>
+
+        <div class="details-modal-footer">
+          <button type="button" id="showModalCancelBtn" class="btn btn-secondary btn-sm">Cancel</button>
+          <button type="submit" id="showModalSaveBtn" class="btn btn-primary btn-sm">Save Show</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin View Details Modal (Movies & Shows) -->
+  <div
+    id="adminDetailsModal"
+    class="ticket-modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="adminDetailsTitle"
+    hidden
+  >
+    <div class="details-modal-card booking-panel">
+      <div class="details-modal-header">
+        <div>
+          <span class="section-kicker" id="adminDetailsKicker">Record Details</span>
+          <h2 id="adminDetailsTitle" class="details-modal-title">Details</h2>
+        </div>
+        <button type="button" id="adminDetailsCloseTopBtn" class="ticket-modal-close" aria-label="Close details modal">
+          &times;
+        </button>
+      </div>
+      <dl id="adminDetailsList" class="summary-details details-modal-list"></dl>
+      <div class="details-modal-footer">
+        <button type="button" id="adminDetailsCloseBtn" class="btn btn-primary btn-sm">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Safe Deletion Confirmation Modal -->
+  <div
+    id="adminDeleteModal"
+    class="ticket-modal-overlay"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="adminDeleteTitle"
+    hidden
+  >
+    <div class="details-modal-card cancel-modal-card booking-panel">
+      <div class="details-modal-header">
+        <div>
+          <span class="section-kicker cancel-kicker">Safe Deletion Check</span>
+          <h2 id="adminDeleteTitle" class="details-modal-title">Delete Record?</h2>
+        </div>
+        <button type="button" id="adminDeleteCloseTopBtn" class="ticket-modal-close" aria-label="Close delete confirmation">
+          &times;
+        </button>
+      </div>
+
+      <p id="adminDeleteWarning" class="cancel-warning-text"></p>
+
+      <div id="adminDeleteError" class="checkout-alert checkout-alert--error" role="alert" hidden>
+        <strong>Deletion Blocked by Database Constraints</strong>
+        <p id="adminDeleteErrorText"></p>
+      </div>
+
+      <dl id="adminDeleteSummary" class="summary-details cancel-summary-box"></dl>
+
+      <div class="details-modal-footer">
+        <button type="button" id="adminDeleteCancelBtn" class="btn btn-secondary btn-sm">Keep Record</button>
+        <button type="button" id="adminDeleteConfirmBtn" class="btn btn-danger btn-sm">Confirm Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification for Upcoming Phase Actions -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-text">Ticket<span class="brand-accent">Flix</span></span>
+        <p>Luxury Cinema &amp; Seat Reservation System &bull; Powered by Express &amp; MySQL 8.0</p>
+      </div>
+      <div class="footer-links">
+        <a href="#home">Home</a>
+        <a href="#movies">Movies</a>
+        <a href="#bookings">Bookings</a>
+        <a href="#admin">Admin</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
