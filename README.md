@@ -39,7 +39,7 @@ Built with **HTML5**, **CSS3**, **Vanilla JavaScript**, **Node.js**, **Express.j
 
 | Service | URL |
 | --- | --- |
-| **Live Frontend Website** | `[Add your deployed Vercel frontend URL here]` |
+| **Live Frontend Website** | `ticketflix-api.vercel.app` |
 | **Backend API Deployment** | https://ticketflix-api.vercel.app/api |
 | **Backend Health Check** | https://ticketflix-api.vercel.app/api/health |
 
